@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧩 Викторина: Изработване на изделия от метални материали</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+      color: #fff;
+    }
+    .overlay {position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);}
+    .quiz-container {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      padding: 30px;
+      width: 480px;
+      backdrop-filter: blur(12px);
+      text-align: center;
+      color: #222;
+    }
+    h1 {color:black;background:rgba(255,255,255,0.7);padding:8px;border-radius:10px;}
+    .question {background:rgba(255,255,255,0.6);padding:10px;border-radius:10px;margin-bottom:15px;}
+    .answers {display:flex;flex-direction:column;gap:10px;}
+    button {cursor:pointer;border:none;border-radius:10px;padding:10px;font-size:1em;transition:0.3s;}
+    .answer {background:linear-gradient(135deg,#2196F3,#21CBF3);color:#fff;}
+    .answer:hover {background:linear-gradient(135deg,#1976D2,#00BCD4);}
+    .next-btn {display:none;background:linear-gradient(135deg,#4CAF50,#81C784);color:#fff;margin-top:15px;}
+    .next-btn:hover {transform:scale(1.05);}
+    .result {display:none;background:rgba(255,255,255,0.8);padding:10px;border-radius:10px;margin-top:20px;}
+    #name-screen input {padding:10px;border-radius:10px;border:none;width:80%;margin-top:10px;}
+    #name-screen button {background:linear-gradient(135deg,#2196F3,#21CBF3);color:#fff;margin-top:10px;}
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+  <div class="quiz-container">
+    <h1>🧩 Викторина: Изработване на изделия от метални материали</h1>
+    <div id="name-screen">
+      <p>Въведи своето име, за да започнеш теста:</p>
+      <input type="text" id="username" placeholder="Въведи име...">
+      <button onclick="startQuiz()">Започни ➡️</button>
+    </div>
+
+    <div id="quiz" style="display:none;">
+      <div id="question" class="question"></div>
+      <div id="answers" class="answers"></div>
+      <button id="next-btn" class="next-btn">Следващ ➡️</button>
+      <div id="result" class="result"></div>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {q:"Какво представляват металите?",a:["Газове, използвани в индустрията","Течности, които се използват за покрития","Твърди вещества с широко приложение","Кристали, използвани само в бижутерията"],c:2},
+      {q:"Кои метали се наричат черни?",a:["Мед, алуминий и злато","Желязо и неговите сплави","Цинк, олово и калай","Всички метали, които не ръждясват"],c:1},
+      {q:"Кои метали са цветни?",a:["Само желязото и стоманата","Всички сплави на желязото","Метали без желязо – мед, алуминий, злато, сребро","Метали, които имат червен цвят"],c:2},
+      {q:"Какво означава якост на металите?",a:["Способност да променят цвета си","Способност да се съпротивляват на външни сили","Способност да провеждат електричество","Способност да се топят"],c:1},
+      {q:"Какво е пластичност?",a:["Способност да се деформират без да се чупят","Способност да бъдат прозрачни","Способност да не ръждясват","Способност да провеждат топлина"],c:0},
+      {q:"Какво означава твърдост на метала?",a:["Съпротивление срещу надраскване и проникване","Лекота на материала","Гъвкавост на материала","Топлопроводимост"],c:0},
+      {q:"Какво означава плътност на металите?",a:["Количеството топлина в метала","Маса на веществото в определен обем","Способност да се огъва","Температура на топене"],c:1},
+      {q:"Какво означава топлопроводимост?",a:["Пренасяне на звук","Пренасяне на топлина","Пренасяне на светлина","Промяна на температурата"],c:1},
+      {q:"Кое свойство определя електропроводимостта?",a:["Способността да провеждат електрическа енергия","Устойчивост на влага","Твърдост на повърхността","Способност за окисляване"],c:0},
+      {q:"Какво е сплав?",a:["Смес от различни неметали","Смес от два или повече метала","Метал в течно състояние","Вид минерал"],c:1},
+      {q:"Защо се създават сплави?",a:["За украса","За да подобрят свойствата на металите","За да станат по-леки","За да променят цвета си"],c:1},
+      {q:"Какво представлява корозията?",a:["Промяна на цвета при нагряване","Разрушаване на метала под въздействие на влага и химикали","Разширяване на метала при топлина","Процес на полиране"],c:1},
+      {q:"Как може да се предотврати корозия?",a:["Чрез боядисване или покриване със защитен слой","Чрез нагряване","Чрез изстудяване","Чрез измиване с вода"],c:0},
+      {q:"Какво са металните конструкции?",a:["Сгради от дърво","Изделия от пластмаса","Съоръжения, изградени от метални елементи","Глинени форми"],c:2},
+      {q:"Къде се използват металните конструкции?",a:["Само в училищата","В строителството и машиностроенето","Само в домакинството","В земеделието"],c:1},
+      {q:"Как могат да се съединяват метални елементи?",a:["Само чрез лепене","Чрез нитоване, заваряване и болтови връзки","Само чрез шлифоване","Само чрез нагряване"],c:1},
+      {q:"Какво е предимството на разглобяемите съединения?",a:["Не се разглобяват никога","Могат лесно да се демонтират","По-здрави са от заварките","По-леки са"],c:1},
+      {q:"Какво означава операцията „измерване“?",a:["Проверка на теглото","Определяне на размерите на детайла","Промяна на цвета","Подготовка за боядисване"],c:1},
+      {q:"С какъв инструмент се измерват метални детайли?",a:["Чук","Линийка, шублер, рулетка","Пила","Клещи"],c:1},
+      {q:"Какво е очертаване?",a:["Изрязване на метал","Нанасяне на контури върху металната повърхност","Полиране","Почистване на ръжда"],c:1},
+      {q:"Какво представлява рязането?",a:["Процес на съединяване на метали","Отделяне на част от материала","Промяна на цвета","Заглаждане на повърхността"],c:1},
+      {q:"С какви инструменти се реже метал?",a:["Ножици за ламарина, триони, ножовки","Четки","Шкурка","Чукове"],c:0},
+      {q:"Какво е пилене?",a:["Изглаждане на повърхност с пила","Боядисване","Заваряване","Рязане с трион"],c:0},
+      {q:"Какво представлява шлифоването?",a:["Обработка на метална повърхност с абразивни колела или дискове","Оцветяване","Измерване на размер","Полиране с кърпа"],c:0},
+      {q:"За какво служи полирането?",a:["За отстраняване на ръжда","За придаване на гладкост и блясък","За боядисване","За охлаждане"],c:1},
+      {q:"Кое е вярно за пилите?",a:["Използват се за рязане","Имат зъби и различна форма","Измерват дължина","Използват се само при дърво"],c:1},
+      {q:"Какво трябва да се направи преди пилене?",a:["Детайлът да се боядиса","Детайлът да се закрепи стабилно","Детайлът да се загрее","Детайлът да се охлади"],c:1},
+      {q:"Кога се използва шлифоване?",a:["За придаване на форма","За изглаждане на повърхности","За съединяване на елементи","За измерване"],c:1},
+      {q:"Какви операции се използват при обработване на металите?",a:["Само боядисване","Измерване, очертаване, рязане, пилене, шлифоване","Само полиране","Само заваряване"],c:1},
+      {q:"Къде намират приложение изделията от метали?",a:["Само в изкуството","В строителството, машиностроенето и бита","Само в медицината","Само в транспорта"],c:1}
+    ];
+
+    let i = 0, score = 0, userName = "";
+
+    const qEl = document.getElementById("question");
+    const aEl = document.getElementById("answers");
+    const nBtn = document.getElementById("next-btn");
+    const rEl = document.getElementById("result");
+
+    function startQuiz() {
+      const nameInput = document.getElementById("username").value.trim();
+      if (!nameInput) return alert("Моля, въведи име!");
+      userName = nameInput;
+      document.getElementById("name-screen").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = quizData[i];
+      qEl.textContent = q.q;
+      aEl.innerHTML = "";
+      q.a.forEach((ans, idx) => {
+        const btn = document.createElement("button");
+        btn.classList.add("answer");
+        btn.textContent = ans;
+        btn.onclick = () => selectAnswer(idx);
+        aEl.appendChild(btn);
+      });
+      nBtn.style.display = "none";
+    }
+
+    function selectAnswer(sel) {
+      const q = quizData[i];
+      const buttons = document.querySelectorAll(".answer");
+      buttons.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.c) b.style.background = "#4CAF50";
+        else if (idx === sel) b.style.background = "#f44336";
+      });
+      if (sel === q.c) score++;
+      nBtn.style.display = "inline-block";
+    }
+
+    nBtn.onclick = () => {
+      i++;
+      if (i < quizData.length) loadQuestion();
+      else showResult();
+    };
+
+   async function showResult() {
+  qEl.style.display = "none";
+  aEl.style.display = "none";
+  nBtn.style.display = "none";
+  rEl.style.display = "block";
+
+  // Изпращаме автоматично резултата към сървъра
+  try {
+    const response = await fetch('/submit', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name: userName, score: score, total: quizData.length })
+    });
+    const data = await response.json();
+    console.log(data.message); // по избор: виж какво върна сървърът
+  } catch (err) {
+    console.error('Грешка при запис:', err);
+  }
+
+  // Показваме резултата на екрана
+  rEl.innerHTML = `
+    🏁 Край! ${userName}, твоят резултат е <b>${score}</b> от ${quizData.length}.
+    <br><br>
+    📄 Резултатът беше автоматично записан в базата данни.
+    <br><br>
+    <button onclick="downloadResult()">Изтегли резултата</button>
+  `;
+}
+
+
+    function downloadResult() {
+      const content = `Резултат от теста - ${userName}\nРезултат: ${score} от ${quizData.length}\nДата: ${new Date().toLocaleString()}`;
+      const blob = new Blob([content], {type: 'text/plain'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Резултат_${userName}.txt`;
+      link.click();
+    }
+
+    async function sendResult() {
+      const response = await fetch('/submit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name: userName, score: score, total: quizData.length })
+      });
+      const data = await response.json();
+      alert(data.message);
+    }
+  </script>
+</body>
+</html>
